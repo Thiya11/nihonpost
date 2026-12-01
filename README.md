@@ -11,16 +11,16 @@ TypeScript-first · works out of the box · fully self-hostable (offline, zero t
 
 Every Japanese web form needs 郵便番号 → 住所 autofill. Your options today:
 
-| | API-based (zipcloud etc.) | yubinbango-core2 | **nihonpost** |
-|---|---|---|---|
-| Works offline / no third-party dependency | ❌ | ✅ | ✅ when self-hosted |
-| Zero-config first run (CDN fallback) | — | ❌ | ✅ |
-| TypeScript types | ❌ | ❌ | ✅ |
-| Vue 3 composable | ❌ | ❌ | ✅ |
-| Promise-based | ❌ | ❌ (callbacks) | ✅ |
-| Full-width & 〒 input normalization | ❌ | partial | ✅ |
-| Full-width kana output (シブヤ not ｼﾌﾞﾔ) | ❌ | ❌ | ✅ |
-| Data auto-updated monthly via CI | — | ❌ | ✅ |
+|                                           | API-based (zipcloud etc.) | yubinbango-core2 | **nihonpost**       |
+| ----------------------------------------- | ------------------------- | ---------------- | ------------------- |
+| Works offline / no third-party dependency | ❌                        | ✅               | ✅ when self-hosted |
+| Zero-config first run (CDN fallback)      | —                         | ❌               | ✅                  |
+| TypeScript types                          | ❌                        | ❌               | ✅                  |
+| Vue 3 composable                          | ❌                        | ❌               | ✅                  |
+| Promise-based                             | ❌                        | ❌ (callbacks)   | ✅                  |
+| Full-width & 〒 input normalization       | ❌                        | partial          | ✅                  |
+| Full-width kana output (シブヤ not ｼﾌﾞﾔ)  | ❌                        | ❌               | ✅                  |
+| Data auto-updated monthly via CI          | —                         | ❌               | ✅                  |
 
 ## Install
 
@@ -32,9 +32,9 @@ npm i nihonpost
 
 ```vue
 <script setup lang="ts">
-import { usePostalCode } from 'nihonpost/vue'
+import { usePostalCode } from "nihonpost/vue";
 
-const { code, address, loading, notFound } = usePostalCode()
+const { code, address, loading, notFound } = usePostalCode();
 </script>
 
 <template>
@@ -59,19 +59,19 @@ That's it. The composable watches `code`, normalizes whatever the user types
 
 ```ts
 const {
-  code,        // Ref<string>            — bind to your input
-  normalized,  // ComputedRef<string|null> — "1500002" when valid
-  address,     // ComputedRef<JpAddress|null> — first match
-  addresses,   // ShallowRef<JpAddress[]> — all matches (some codes span 2 cities!)
-  loading,     // Ref<boolean>
-  notFound,    // Ref<boolean>           — valid code, no match
-  error,       // Ref<Error|null>
-  search,      // (value?) => Promise<JpAddress|null> — manual trigger
-  reset,       // () => void
+  code, // Ref<string>            — bind to your input
+  normalized, // ComputedRef<string|null> — "1500002" when valid
+  address, // ComputedRef<JpAddress|null> — first match
+  addresses, // ShallowRef<JpAddress[]> — all matches (some codes span 2 cities!)
+  loading, // Ref<boolean>
+  notFound, // Ref<boolean>           — valid code, no match
+  error, // Ref<Error|null>
+  search, // (value?) => Promise<JpAddress|null> — manual trigger
+  reset, // () => void
 } = usePostalCode({
-  auto: true,      // lookup automatically at 7 digits (default)
-  debounce: 0,     // ms; rarely needed since length is fixed
-})
+  auto: true, // lookup automatically at 7 digits (default)
+  debounce: 0, // ms; rarely needed since length is fixed
+});
 ```
 
 ## Framework-agnostic core
@@ -79,17 +79,17 @@ const {
 No Vue? Use the core directly:
 
 ```ts
-import { lookup, lookupAll, formatPostalCode } from 'nihonpost'
+import { lookup, lookupAll, formatPostalCode } from "nihonpost";
 
-const addr = await lookup('150-0002')
+const addr = await lookup("150-0002");
 // { prefecture: '東京都', city: '渋谷区', town: '渋谷',
 //   prefectureKana: 'トウキョウト', cityKana: 'シブヤク', townKana: 'シブヤ',
 //   prefectureCode: 13 }
 
-await lookupAll('4980000')
+await lookupAll("4980000");
 // → 2 results: 愛知県弥富市 AND 三重県桑名郡木曽岬町 (shared codes are real!)
 
-formatPostalCode('１５００００２') // "150-0002"
+formatPostalCode("１５００００２"); // "150-0002"
 ```
 
 ## Data loading
@@ -104,8 +104,8 @@ package automatically moves the pin — nothing goes stale.
 
 ```ts
 // Equivalent explicit form, if you prefer no console notice:
-import { configureLoader, cdnLoader } from 'nihonpost'
-configureLoader(cdnLoader())
+import { configureLoader, cdnLoader } from "nihonpost";
+configureLoader(cdnLoader());
 ```
 
 **Self-hosting** (offline, intranet, CSP, privacy policies): copy
@@ -113,22 +113,22 @@ configureLoader(cdnLoader())
 at it once, at app startup:
 
 ```ts
-import { configureLoader, fetchLoader } from 'nihonpost'
+import { configureLoader, fetchLoader } from "nihonpost";
 
-configureLoader(fetchLoader('/nihonpost-data'))
+configureLoader(fetchLoader("/nihonpost-data"));
 // lookups now GET /nihonpost-data/150.json etc., cached after first hit
 ```
 
 Vite example — add to `vite.config.ts`:
 
 ```ts
-import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { viteStaticCopy } from "vite-plugin-static-copy";
 
 plugins: [
   viteStaticCopy({
-    targets: [{ src: 'node_modules/nihonpost/data/*', dest: 'nihonpost-data' }],
+    targets: [{ src: "node_modules/nihonpost/data/*", dest: "nihonpost-data" }],
   }),
-]
+];
 ```
 
 Any static host works too (GitHub Pages, Cloudflare Pages, S3). It's static
@@ -143,9 +143,9 @@ Custom sources implement one function:
 
 ```ts
 configureLoader(async (prefix) => {
-  const res = await fetch(`https://cdn.example.com/jp-postal/${prefix}.json`)
-  return res.ok ? res.json() : null
-})
+  const res = await fetch(`https://cdn.example.com/jp-postal/${prefix}.json`);
+  return res.ok ? res.json() : null;
+});
 ```
 
 ## Rebuilding the data yourself
@@ -169,6 +169,10 @@ patch release automatically — installs stay current without a server.
 - Some codes map to multiple municipalities; `address` gives the first,
   `addresses` gives all. Offer a picker if you need precision.
 - Data source: [Japan Post 郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html) (public data).
+
+### Test
+
+Test message
 
 ## License
 
