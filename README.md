@@ -170,10 +170,6 @@ patch release automatically — installs stay current without a server.
   `addresses` gives all. Offer a picker if you need precision.
 - Data source: [Japan Post 郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html) (public data).
 
-### Test
-
-Test message
-
 ## License
 
 MIT © [Thiyagu Arunachalam](https://thiyaguarunachalam.com)
